@@ -18,3 +18,5 @@ coverage/
 local-backups/
 .DS_Store
 Thumbs.db
+
+!downloads/TabFlow-*-Chrome.zip
