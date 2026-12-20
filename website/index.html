@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TabFlow — A tab manager for Chrome by LKNZMZD</title>
+    <meta
+      name="description"
+      content="Save project workspaces, restore windows and review duplicate tabs in Chrome. Try TabFlow with sample tabs or download the local-first extension."
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><img src="./mark.svg" width="36" height="36" alt="" />TabFlow</a>
+      <nav aria-label="Main">
+        <a href="#install">Installation</a>
+        <a href="https://github.com/lknzmzd/LKNZMZD-TABFLOW"
+          >GitHub
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 13 13 3M4 3h9v9" /></svg
+        ></a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <div class="eyebrow"><span></span> Chrome extension &nbsp; / &nbsp; v{{version}}</div>
+          <h1>Switch projects.<br /><em>Keep your tabs.</em></h1>
+          <p>
+            Save a set of tabs for each project, pick up where you left off and review duplicate pages
+            before closing them.
+          </p>
+          <div class="buttons">
+            <a class="primary" href="./downloads/{{zip}}" download>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+              </svg>
+              Download for Chrome
+            </a>
+            <a class="secondary" href="./demo/"
+              >Try the demo
+              <span
+                ><svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 13 13 3M4 3h9v9" /></svg></span
+            ></a>
+          </div>
+          <small>Desktop Chrome {{chrome}}+ · ZIP file · <a href="#install">How to install</a></small>
+        </div>
+        <a class="preview" href="./demo/" aria-label="Explore the dashboard with sample tabs">
+          <div class="bar">
+            <span class="dots"></span>TabFlow &nbsp; / &nbsp; Sample workspace
+            <span
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 13 13 3M4 3h9v9" /></svg
+            ></span>
+          </div>
+          <div class="screen">
+            <iframe
+              src="./demo/"
+              title="TabFlow dashboard preview"
+              inert
+              tabindex="-1"
+              aria-hidden="true"
+            ></iframe>
+          </div>
+        </a>
+      </section>
+      <section class="guide" id="install">
+        <h2>Install TabFlow</h2>
+        <ol>
+          <li>
+            <h3>Extract the ZIP</h3>
+            Save the <a href="./downloads/{{zip}}" download>extension files</a> in a permanent folder.
+            Look for <code>manifest.json</code> inside.
+          </li>
+          <li>
+            <h3>Open Chrome extensions</h3>
+            Enter <code>chrome://extensions</code> in the address bar and turn on
+            <strong>Developer mode</strong>.
+          </li>
+          <li>
+            <h3>Load the folder</h3>
+            Choose <strong>Load unpacked</strong>, select the extracted folder and pin TabFlow to your
+            toolbar.
+          </li>
+        </ol>
+        <p>
+          <strong>Updating?</strong> Export a backup first. Replace the files in the same folder and
+          click <strong>Reload</strong> in Chrome.
+        </p>
+        <p id="privacy">
+          <strong>Privacy</strong> · The demo uses sample tabs. Only the installed extension can manage
+          your browser tabs. Saved workspaces stay on your device. Keep exported backups private because
+          they contain URLs and titles.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <b>LKNZMZD</b>
+      <nav aria-label="Resources">
+        <a href="./downloads/{{zip}}.sha256" download>SHA-256</a>
+        <a href="https://github.com/lknzmzd/LKNZMZD-TABFLOW/blob/main/PRIVACY.md">Privacy</a>
+        <a href="./THIRD-PARTY-NOTICES.txt">Licenses</a>
+      </nav>
+    </footer>
+  </body>
+</html>

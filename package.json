@@ -10,7 +10,8 @@
     "test": "vitest run",
     "build": "npm run typecheck && vite build",
     "preview:build": "vite build --mode demo && node scripts/standalone.mjs",
-    "test:ui": "node scripts/ui.mjs",
+    "test:ui": "node scripts/ui.mjs && npm run test:website",
+    "test:website": "node website/verify.mjs && node website/test.mjs",
     "test:extension": "node scripts/extension.mjs",
     "package": "npm run build && node scripts/package.mjs"
   },

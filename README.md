@@ -62,6 +62,24 @@ TabFlow makes no analytics requests, runs no content scripts, requests no site h
 
 Saved URLs can include private query parameters or tokens. Data is stored as ordinary local extension data without additional encryption. Delete snapshots and workspaces you no longer need. The extension relies on Chrome's local storage quota. Removing the extension can erase saved data.
 
+## Cloudflare Pages
+
+Connect this repository to Pages with the following settings.
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Root directory | Leave blank (repository root) |
+| Build command | `node website/verify.mjs` |
+| Build output directory | `website/public` |
+
+The build creates a download and installation page at `/` and an interactive sample dashboard at `/demo/`. It verifies the versioned Chrome ZIP in `downloads/` against its checksum and includes only the current release. Commit the matching ZIP and checksum with each new extension version. Generated site files are ignored by Git.
+
+The demo runs on simulated windows and saves changes in the browser's local storage. Install the extension to manage real tabs. The extension build in `dist/` requires Chrome APIs and cannot run as a Pages website.
+
+After installing dependencies and Chromium, use `npm run test:website` to build and test just the Pages site. This check also runs during `npm run test:ui`.
+
 ## Source and verification
 
 Use Node.js 22.12+ or 24 and npm. The lockfile pins the dependencies. From the source directory run the following commands.

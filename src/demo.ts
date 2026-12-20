@@ -75,6 +75,8 @@ function seed(): State {
 }
 const key = 'lknzmzd.tabflow.preview.v1'
 function start() {
+  // Embedded product previews must never show a visitor's saved demo data.
+  if (window.self !== window.top) return seed()
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null') ?? seed()
   } catch {

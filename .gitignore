@@ -20,3 +20,5 @@ local-backups/
 Thumbs.db
 
 !downloads/TabFlow-*-Chrome.zip
+
+/website/public/
