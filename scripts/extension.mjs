@@ -66,6 +66,19 @@ try {
     refs: refs.filter((t) => t.id === fixture),
   })
   const id = project.workspaces.at(-1).id
+  // Round-trip the actual stored library through the dashboard and worker.
+  const backup = await dashboard.evaluate(async () => {
+    const { library } = await chrome.storage.local.get('library')
+    return JSON.stringify({
+      format: 'lknzmzd.tabflow',
+      version: 1,
+      workspaces: library.workspaces,
+      sessions: library.sessions,
+    })
+  })
+  const merged = await cmd({ type: 'import', text: backup })
+  assert.equal(merged.workspaces.length, project.workspaces.length)
+  assert.equal(merged.sessions.length, saved.sessions.length)
   await cmd({ type: 'switch', id })
   const switched = await cmd({ type: 'switch', id })
   assert.equal(switched.windows.length, 3, 'repeated switch must not duplicate a window')

@@ -1,6 +1,6 @@
 # LKNZMZD TabFlow
 
-[Download the Chrome extension v1.1.0](https://github.com/lknzmzd/LKNZMZD-TABFLOW/raw/refs/heads/main/downloads/TabFlow-1.1.0-Chrome.zip) · [SHA-256](downloads/TabFlow-1.1.0-Chrome.zip.sha256) · [Release notes](CHANGELOG.md) · [Privacy](PRIVACY.md)
+[Download the Chrome extension v1.1.1](https://github.com/lknzmzd/LKNZMZD-TABFLOW/raw/refs/heads/main/downloads/TabFlow-1.1.1-Chrome.zip) · [SHA-256](downloads/TabFlow-1.1.1-Chrome.zip.sha256) · [Release notes](CHANGELOG.md) · [Privacy](PRIVACY.md)
 
 TabFlow is a local-first Chrome Manifest V3 extension. A workspace is a named project with a single saved tab set. A session is a point-in-time snapshot that can span multiple windows.
 
@@ -14,31 +14,31 @@ Keep that folder in place while using the extension. When installing from source
 
 ## Upgrading an unpacked installation
 
-Keep the existing extension installed. Replace the unpacked files in the same folder and click **Reload** in Chrome’s extension manager. The 1.1 update reads your 1.0 data directly. After the first update, make a local backup before moving between folders or browser profiles.
+Keep the existing extension installed. Replace the unpacked files in the same folder and click **Reload** in Chrome’s extension manager. Version 1.1.1 reads existing 1.0 and 1.1 data directly. If you have 1.1.0, export a local backup before upgrading. Keep the same folder and Chrome profile to retain your saved data.
 
 ## Start with a project
 
 1. Open a few project pages. Click the toolbar icon and choose **JARVIS**, **Work**, **Trading** or **Personal**. These four starter projects are empty until you add your own tabs.
-2. Select the current window, all windows or individual tabs. Click **Save workspace**. A complete unassigned window becomes the live project window. A subset or a selection across several windows becomes one saved tab set.
+2. Select the current window, all windows or individual tabs. If a manually selected tab closes or changes address, review the selection and click **Remove unavailable tabs** or select the new page. Click **Save workspace**. A complete unassigned window becomes the live project window. A subset or a selection across several windows becomes one saved tab set.
 3. Click the project in the popup or its card on the dashboard to switch. TabFlow focuses its live window. If necessary it opens a new one. It leaves other projects open.
 4. To keep later changes, use the card menu and **Replace saved tabs**. Click the workspace name in the sidebar to inspect saved pages, reopen individual links or remove a page. Card counts refer to saved pages. The Open tabs list shows the current browser state.
 5. For a separate copy of the day's work, use **Save session**, name the snapshot and select the windows or tabs. **Saved sessions → Restore** creates new windows. Repeated restores intentionally open additional copies.
 
-After a browser restart, TabFlow can reconnect to one unassigned window matching a workspace's saved URLs, order, pins, mute flags and group labels and colors. If multiple windows match, it opens a fresh one. Appending pages from another window or removing saved pages detaches the old window so the next switch opens the revised set.
+After a browser restart, TabFlow can reconnect to one unassigned window matching a workspace's saved URLs, order, pins, mute flags and group boundaries, labels and colors. If multiple windows match, it opens a fresh one. Appending pages from another window or removing saved pages detaches the old window so the next switch opens the revised set.
 
 ## Recover your work
 
 - **Quick save** — Use **Save session** in the toolbar popup to capture the current window, all windows or a selection without leaving your current tab.
 - **Selective restore** — Click a saved session name, select the windows or individual tabs to reopen and click **Restore selected**. The full snapshot stays saved.
 - **Reopen after cleanup** — After closing tabs in the dashboard, click **Reopen** within 15 seconds. The pages reload in new windows, grouped by source window. This action is held in dashboard memory and ends when dismissed, replaced by another action, or when the dashboard closes.
-- **Local backups** — Select **Export backup** to save your workspaces and sessions as JSON. This file contains plain-text URLs and titles. Keep it private. To bring them back, use **Choose backup**, review the counts and select **Import backup**. Files up to 12 MB are accepted, subject to Chrome storage limits. The import merges saved entries without opening pages. It skips identical entries, fills unused starter workspaces and numbers conflicting project names. Open tabs that were never saved, live window associations and the theme stay out of the backup.
+- **Local backups** — Select **Export backup** to save your workspaces and sessions as JSON. This file contains plain-text URLs and titles. Keep it private. To bring them back, use **Choose backup**, review the counts and select **Import backup**. Files up to 12 MB are accepted, subject to Chrome storage limits. The import merges saved entries without opening pages. It skips identical entries, fills untouched starter workspaces and numbers conflicting project names. Open tabs that were never saved, live window associations and the theme stay out of the backup.
 
 ## Search and cleanup
 
 - Use `/` or `Ctrl/Cmd + K` in the dashboard to search. Press Escape to clear a search. The overview includes matching saved sessions as you type.
 - Filter by window, pinned status, audio, duplicates or unassigned tabs. Select multiple rows to save to a workspace, save a session or close them.
 - Use the row menu to mute a tab. Click a title to focus the live tab.
-- The duplicates view compares full URLs, including queries and hashes. The count shows extra copies, including those that cannot be closed automatically. Active tabs in each window, pinned tabs and tabs playing audio are protected in this view. To change the kept copy, first uncheck the copy you want to keep. Closing needs confirmation.
+- The duplicates view compares full URLs, including queries and hashes. The count shows extra copies, including those that cannot be closed automatically. Active tabs in each window, pinned tabs and tabs playing audio are protected in this view. To change the kept copy, first uncheck the copy you want to keep. If that copy disappears during review, TabFlow keeps another copy. Closing needs confirmation.
 - Pages at the same address may contain different unsaved work. Review them before closing. Individual or bulk closes from **Open tabs** are explicit actions and can close pinned or active tabs.
 
 ## What is saved

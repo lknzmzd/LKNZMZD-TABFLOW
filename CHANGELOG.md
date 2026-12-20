@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Skip identical backups even when Chrome returns saved fields in a different order. Preserve customized empty workspaces on import.
+- Check group boundaries when reconnecting a workspace after a restart. Separate groups can share a name and color.
+- Flag closed or changed tabs during manual selection so you can keep the remaining choices without starting over.
+- Keep one copy selected to stay open when the original disappears during duplicate review.
+
 ## 1.1.0
 
 - Export local JSON backups, inspect proposed additions and import saved workspaces and sessions. Duplicate entries are skipped and conflicting project names are preserved with a numeric suffix.

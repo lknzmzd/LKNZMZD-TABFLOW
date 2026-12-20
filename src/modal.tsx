@@ -31,8 +31,14 @@ function SaveForm({ modal: m }: { modal: Extract<Modal, { kind: 'session' | 'wor
   )
   const [custom, select] = useState<Reference[]>(() => (m.kind === 'edit' ? [] : (m.refs ?? [])))
   const manual = scope === 'choose'
-  const selected = manual ? custom : (scope === 'current' ? (current?.tabs ?? []) : tabs).map(ref)
+  const live = new Map(tabs.map((t) => [t.id, t.url]))
+  const selected = manual
+    ? custom.filter((r) => live.get(r.id) === r.url)
+    : (scope === 'current' ? (current?.tabs ?? []) : tabs).map(ref)
+  const unavailable = manual && selected.length !== custom.length
+  const checked = new Set(selected.map((r) => r.id))
   const submit = () => {
+    if (unavailable) return
     if (m.kind === 'edit')
       return run({ type: 'edit', id: m.workspace.id, name, style }, () => dialog(null))
     if (m.kind === 'session') return run({ type: 'session', name, refs: selected }, () => dialog(null))
@@ -131,12 +137,12 @@ function SaveForm({ modal: m }: { modal: Extract<Modal, { kind: 'session' | 'wor
                       <label key={t.id} title={t.url}>
                         <input
                           type="checkbox"
-                          checked={selected.some((r) => r.id === t.id && r.url === t.url)}
+                          checked={checked.has(t.id)}
                           onChange={(e) =>
                             select(
                               e.target.checked
-                                ? [...selected.filter((r) => r.id !== t.id), ref(t)]
-                                : selected.filter((r) => r.id !== t.id),
+                                ? [...custom.filter((r) => r.id !== t.id), ref(t)]
+                                : custom.filter((r) => r.id !== t.id),
                             )
                           }
                         />
@@ -145,6 +151,14 @@ function SaveForm({ modal: m }: { modal: Extract<Modal, { kind: 'session' | 'wor
                     ))}
                   </div>
                 ))}
+              </div>
+            )}
+            {unavailable && (
+              <div role="alert">
+                Some selected tabs closed or changed address. Review the remaining selection.{' '}
+                <button type="button" className="link" onClick={() => select(selected)}>
+                  Remove unavailable tabs
+                </button>
               </div>
             )}
             <p className="note">
@@ -171,7 +185,7 @@ function SaveForm({ modal: m }: { modal: Extract<Modal, { kind: 'session' | 'wor
         <button
           type="submit"
           className="btn primary"
-          disabled={!name.trim() || (!editing && !selected.length) || busy}
+          disabled={!name.trim() || (!editing && !selected.length) || unavailable || busy}
         >
           <Check />
           {editing
@@ -317,7 +331,7 @@ function Content({ modal: m }: { modal: Modal }) {
                 </button>
               </>
             )}
-            <small>LKNZMZD TabFlow · v1.1.0</small>
+            <small>LKNZMZD TabFlow · v1.1.1</small>
           </div>
           <footer>
             <button className="btn primary" onClick={cancel}>

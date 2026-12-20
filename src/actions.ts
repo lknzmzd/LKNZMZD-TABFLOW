@@ -177,7 +177,12 @@ export async function execute(port: Port, action: Intent): Promise<Result> {
                 t.pinned === page.pinned &&
                 t.muted === page.muted &&
                 t.group?.title === page.group?.title &&
-                t.group?.color === page.group?.color
+                t.group?.color === page.group?.color &&
+                // Chrome can renumber groups on restart. Compare boundaries within each window.
+                (!t.group ||
+                  i === 0 ||
+                  (t.group.key === w.tabs[i - 1].group?.key) ===
+                    (page.group?.key === ws.tabs[i - 1].group?.key))
               )
             }),
         )

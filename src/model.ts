@@ -102,6 +102,12 @@ export function duplicates(tabs: Tab[]) {
     .filter((g) => g.length > 1)
     .map((g) => g.sort((a, b) => score(b) - score(a) || b.last - a.last))
 }
+// The chosen keeper may leave the group during a live refresh. In that case
+// fall back to the highest-ranked copy before showing the close count.
+export function duplicateSelection(group: Tab[], choice: (tab: Tab) => boolean | undefined) {
+  const selected = group.filter((t, i) => !isProtected(t) && (choice(t) ?? i !== 0))
+  return selected.length === group.length ? selected.slice(1) : selected
+}
 export function normalize(pages: Page[]): Page[] {
   const sorted = [...pages].sort((a, b) => Number(b.pinned) - Number(a.pinned))
   const active = Math.max(

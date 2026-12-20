@@ -1,4 +1,4 @@
-import { eligible, normalize, styles } from './model'
+import { eligible, initial, normalize, styles } from './model'
 import type { Group, Library, Page, Placement, Session, Snapshot, Workspace } from './model'
 
 const marker = 'lknzmzd.tabflow'
@@ -132,6 +132,37 @@ export function parseBackup(text: string): Data {
   return { workspaces, sessions }
 }
 
+// Chrome storage can return object keys in a different order than the JSON parser.
+// Compare fields in a fixed order, keeping tab order and group membership significant.
+function pageKey({ url, title, pinned, muted, active, group }: Page) {
+  return [
+    url,
+    title,
+    pinned,
+    muted,
+    active,
+    group && [group.key, group.title, group.color, group.collapsed],
+  ]
+}
+function sessionKey(s: Session) {
+  const windows = s.windows.map(({ focused, placement: p, tabs }) => {
+    const bounds = p && ('state' in p ? p.state : [p.left, p.top, p.width, p.height])
+    return [focused, bounds, tabs.map(pageKey)]
+  })
+  return JSON.stringify([s.name, s.created, windows])
+}
+const starters = initial().workspaces
+function pristine(w: Workspace, local: boolean) {
+  return (
+    !w.updated &&
+    !w.tabs.length &&
+    starters.some(
+      (starter) =>
+        (!local || starter.id === w.id) && starter.name === w.name && starter.style === w.style,
+    )
+  )
+}
+
 // Merge into a private copy. A failed parse or storage write cannot partially import a file.
 export function mergeBackup(current: Data, incoming: Data) {
   const workspaces = [...current.workspaces],
@@ -140,6 +171,7 @@ export function mergeBackup(current: Data, incoming: Data) {
   let spacesAdded = 0,
     sessionsAdded = 0
   for (const w of incoming.workspaces) {
+    const pages = JSON.stringify(w.tabs.map(pageKey))
     let label = w.name
     for (let n = 2; ; n++) {
       const index = names.get(label.toLowerCase())
@@ -150,28 +182,21 @@ export function mergeBackup(current: Data, incoming: Data) {
         break
       }
       const previous = workspaces[index]
-      if (previous.style === w.style && JSON.stringify(previous.tabs) === JSON.stringify(w.tabs)) break
+      if (previous.style === w.style && JSON.stringify(previous.tabs.map(pageKey)) === pages) break
       // Only a pristine built-in starter may be filled in place.
-      if (
-        !previous.updated &&
-        !previous.tabs.length &&
-        previous.id.startsWith('space-') &&
-        w.tabs.length
-      ) {
+      if (pristine(previous, true) && w.tabs.length) {
         workspaces[index] = { ...w, id: previous.id, name: label }
         spacesAdded++
         break
       }
-      if (!w.tabs.length && !w.updated) break
+      if (pristine(w, false)) break
       const suffix = ' (' + n + ')'
       label = w.name.slice(0, 60 - suffix.length).trimEnd() + suffix
     }
   }
-  const key = (s: Session) =>
-    JSON.stringify([s.name, s.created, s.windows.map((w) => [w.focused, w.placement ?? null, w.tabs])])
-  const existing = new Set(sessions.map(key))
+  const existing = new Set(sessions.map(sessionKey))
   for (const session of incoming.sessions) {
-    const value = key(session)
+    const value = sessionKey(session)
     if (existing.has(value)) continue
     existing.add(value)
     sessions.push(session)

@@ -4,6 +4,7 @@ import {
   allTabs,
   capture,
   duplicates,
+  duplicateSelection,
   eligible,
   initial,
   normalize,
@@ -250,4 +251,38 @@ describe('Recovery', () => {
     await expect(send({ type: 'import', text: '{"version":2}' })).rejects.toThrow()
     expect(state).toEqual(before)
   })
+})
+
+it('distinguishes separate groups with matching names and colors when reconnecting', async () => {
+  const win = state.windows[0]
+  const group = win.tabs[1].group!
+  win.tabs[2].group = { ...group, key: 'other' }
+  state.workspaces[0].tabs = normalize(win.tabs)
+  win.tabs[2].group = group
+  await send({ type: 'switch', id: 'space-0' })
+  expect(port.create).toHaveBeenCalledOnce()
+  expect(port.focus).not.toHaveBeenCalled()
+})
+
+it('reconnects if Chrome renumbered groups without changing membership', async () => {
+  const win = state.windows[0]
+  win.tabs[2].group = win.tabs[1].group
+  state.workspaces[0].tabs = structuredClone(normalize(win.tabs))
+  win.tabs[1].group!.key = 'new'
+  await send({ type: 'switch', id: 'space-0' })
+  expect(port.focus).toHaveBeenCalledOnce()
+  expect(port.create).not.toHaveBeenCalled()
+})
+
+it('keeps a fallback duplicate if the chosen keeper disappears during review', () => {
+  const copies = [tab(8), tab(7), tab(6)]
+  const choices = new Map([
+    [8, true],
+    [7, false],
+  ])
+  const selected = (t: Tab) => choices.get(t.id)
+  expect(duplicateSelection(copies, selected).map((t) => t.id)).toEqual([8, 6])
+  expect(duplicateSelection([copies[0], copies[2]], selected).map((t) => t.id)).toEqual([6])
+  copies[2].pinned = true
+  expect(duplicateSelection([copies[0], copies[2]], selected).map((t) => t.id)).toEqual([8])
 })

@@ -65,3 +65,41 @@ describe('Local backup files', () => {
       expect(() => parseBackup(bad)).toThrow()
   })
 })
+
+it('recognizes the same backup when browser storage reorders nested object keys', () => {
+  const saved = fixture()
+  saved.sessions[0].windows[0].placement = { left: 80, top: 40, width: 900, height: 600 }
+  const reordered = JSON.parse(
+    JSON.stringify(saved, (_, value) =>
+      value && typeof value === 'object' && !Array.isArray(value)
+        ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
+        : value,
+    ),
+  )
+  const incoming = parseBackup(exportBackup(reordered))
+  expect(mergeBackup(reordered, incoming)).toMatchObject({ spacesAdded: 0, sessionsAdded: 0 })
+  incoming.workspaces[0].tabs[0].group!.collapsed = true
+  incoming.sessions[0].windows[0].placement = { state: 'maximized' }
+  expect(mergeBackup(reordered, incoming)).toMatchObject({ spacesAdded: 1, sessionsAdded: 1 })
+})
+
+it('preserves customized empty starters and imports their conflicting names only once', () => {
+  const current = initial()
+  current.workspaces[0].style = 'rose'
+  const incoming = parseBackup(exportBackup(fixture()))
+  const merged = mergeBackup(current, incoming)
+  expect(merged.workspaces[0]).toEqual(current.workspaces[0])
+  expect(merged.workspaces.at(-1)?.name).toBe('JARVIS (2)')
+  expect(mergeBackup(merged, incoming).spacesAdded).toBe(0)
+})
+
+it('keeps an empty custom workspace from a backup even when a local project has its name', () => {
+  const edited = initial()
+  edited.workspaces[0].name = 'Work notes'
+  const current = fixture()
+  current.workspaces[0].name = 'Work notes'
+  const incoming = parseBackup(exportBackup(edited))
+  const merged = mergeBackup(current, incoming)
+  expect(merged.workspaces.at(-1)?.name).toBe('Work notes (2)')
+  expect(mergeBackup(merged, incoming).spacesAdded).toBe(0)
+})

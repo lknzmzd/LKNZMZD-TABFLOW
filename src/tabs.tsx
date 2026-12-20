@@ -17,7 +17,17 @@ import {
   X,
 } from 'lucide-react'
 import type { Reference, Tab } from './model'
-import { allTabs, count, duplicates, host, isProtected, linked, matches, ref } from './model'
+import {
+  allTabs,
+  count,
+  duplicates,
+  duplicateSelection,
+  host,
+  isProtected,
+  linked,
+  matches,
+  ref,
+} from './model'
 import { Empty, IconButton, Menu, PageName, Project, Select, useUI } from './ui'
 
 function TabActions({ tab }: { tab: Tab }) {
@@ -309,8 +319,13 @@ export function Duplicates() {
   const groups = duplicates(allTabs(s)).filter((g) => matches(query, g[0].url, ...g.map((t) => t.title)))
   const [changes, setChanges] = useState<Record<string, boolean>>({})
   const key = (t: Tab) => t.id + ':' + t.url
-  const chosen = (t: Tab, i: number) => !isProtected(t) && (changes[key(t)] ?? i !== 0)
-  const closing = groups.flatMap((g) => g.filter(chosen)).map(ref)
+  const closing = groups.flatMap((g) => duplicateSelection(g, (t) => changes[key(t)])).map(ref)
+  const selected = new Set(closing.map((t) => t.id))
+  const keepers = new Set<number>()
+  for (const group of groups) {
+    const kept = group.filter((t) => !selected.has(t.id))
+    if (kept.length === 1) keepers.add(kept[0].id)
+  }
   const review = () =>
     dialog({
       kind: 'confirm',
@@ -348,16 +363,15 @@ export function Duplicates() {
             <b>{host(g[0].url)}</b>
             <span>{g.length} copies</span>
           </div>
-          {g.map((t, i) => {
-            const protectedTab = isProtected(t)
-            const keep = g.filter((t, i) => !chosen(t, i)).length === 1 && !chosen(t, i)
+          {g.map((t) => {
+            const chosen = selected.has(t.id)
             return (
               <div className="simple-row" key={t.id}>
                 <input
                   type="checkbox"
                   aria-label={'Close copy of ' + t.title}
-                  checked={chosen(t, i)}
-                  disabled={protectedTab || keep}
+                  checked={chosen}
+                  disabled={isProtected(t) || keepers.has(t.id)}
                   onChange={(e) => setChanges({ ...changes, [key(t)]: e.target.checked })}
                 />
                 <button
@@ -370,14 +384,14 @@ export function Duplicates() {
                 <span className="win-col">
                   Window {s.windows.findIndex((w) => w.id === t.windowId) + 1}
                 </span>
-                <span className={chosen(t, i) ? 'danger' : 'muted'}>
+                <span className={chosen ? 'danger' : 'muted'}>
                   {t.pinned
                     ? 'Pinned'
                     : t.active
                       ? 'Active'
                       : t.audible
                         ? 'Playing audio'
-                        : chosen(t, i)
+                        : chosen
                           ? 'Close'
                           : 'Keep'}
                 </span>

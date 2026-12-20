@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LKNZMZD TabFlow",
   "short_name": "TabFlow",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minimum_chrome_version": "121",
   "description": "Switch project workspaces, search tabs, review duplicate pages and restore multi-window sessions. All saved on this device.",
   "permissions": ["tabs", "tabGroups", "storage", "favicon"],
