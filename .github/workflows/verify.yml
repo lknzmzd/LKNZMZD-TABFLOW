@@ -1,0 +1,43 @@
+name: Verify TabFlow
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Test tab management and backup validation
+        run: npm test
+      - name: Build and verify the Chrome archive
+        run: npm run package
+      - run: npm run preview:build
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Test preview, dashboard and popup
+        run: npm run test:ui
+      - name: Load the unpacked extension in a clean Chromium profile
+        run: npm run test:extension
+      - name: Save tested builds
+        uses: actions/upload-artifact@v6
+        with:
+          name: tabflow
+          if-no-files-found: error
+          path: |
+            downloads/TabFlow-*-Chrome.zip
+            downloads/TabFlow-*-Chrome.zip.sha256
+            TabFlow-Preview.html
