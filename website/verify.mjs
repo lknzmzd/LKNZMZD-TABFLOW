@@ -48,6 +48,8 @@ const html = read('website/index.html')
   .replaceAll('{{chrome}}', manifest.minimum_chrome_version)
 assert(!html.includes('{{'), 'Missing site template value')
 writeFileSync(out + '/index.html', html)
+writeFileSync(out + '/robots.txt', "User-agent: *\nAllow: /\nSitemap: https://tabflow.lknzmzd.com/sitemap.xml\n")
+writeFileSync(out + '/sitemap.xml', "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>https://tabflow.lknzmzd.com/</loc></url>\n</urlset>\n")
 const app = read(out + '/demo/app.js')
 assert(
   app.includes('lknzmzd.tabflow.preview') && !app.includes('chrome.runtime.sendMessage'),
